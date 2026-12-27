@@ -10,8 +10,9 @@ network or storage code.
 ## 2. Files in this Directory
 
 - `group.dart` - **models** (Member 1). `Group` (apartment group with name, flat
-  number, monthly UZS budget, archived flag) and `ActivityLogItem` (one entry of
-  the group's activity feed, e.g. "expense added").
+  number, monthly UZS budget, archived flag, `ownerId`, and `inviteCode`),
+  `ActivityLogItem` (one entry of the group's activity feed, e.g. "expense added"),
+  and `generateInviteCode()` (6-character uppercase invite code helper).
 - `expense.dart` - **model** (Member 2). `Expense` (title, amount in UZS, payer,
   roommates who share it, date) and the `ExpenseCategory` enum (groceries,
   utilities, internet, cleaning, rent).
@@ -35,7 +36,8 @@ network or storage code.
 - **JSON:** each stored model has `toJson()` (object to `Map`) and
   `factory fromJson()` (`Map` back to object). Services in `lib/data/` use these
   with `jsonEncode` / `jsonDecode` to save data in `shared_preferences` and to read
-  the CBU, templates and Gemini API responses.
+  the CBU, templates and Gemini API responses; row mappers in `lib/data/supabase/`
+  convert them to and from Supabase Postgres rows when backend mode is active.
 - **Money is whole UZS:** expense, repayment, budget and template amounts are
   `int` soums, so there are no rounding errors. Only `CurrencyRate.rateUzs` is a
   `double`, because CBU sends rates like 12185.77. `Repayment` checks its own data: the amount must be above 0, a roommate

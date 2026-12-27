@@ -10,6 +10,13 @@ no calculation lives in a widget.
 
 ## 2. Files in this Directory
 
+- `auth_provider.dart` - **auth & sync provider**. `AuthNotifier` / `authProvider`
+  tracks the signed-in `AppUser`, restores persisted Supabase sessions, listens
+  to `authStateChanges()` and Realtime updates (debounced refresh of all domain
+  providers), and exposes `signIn`, `signUp`, `signOut`, `createGroup`,
+  `joinGroupByCode`, and `addMemberByUsername`. `buildSupabaseOverrides()` builds
+  the `ProviderScope` overrides that swap in Supabase storage adapters when
+  `backendClientProvider` is set.
 - `group_provider.dart` - **provider** (Member 1). `GroupNotifier` keeps a
   `GroupState` (groups, activity log, search text): create, edit, archive,
   restore, delete and search groups, saved through `GroupStorageService`.
@@ -50,8 +57,12 @@ expenses, roommates and `balanceProvider`'s repayments, then call
 others are -50,000 UZS. A 50,000 UZS repayment then brings that debt to 0.
 
 **Services as providers:** every storage or API service is exposed through a
-plain `Provider` (`repaymentStorageProvider`, `memberStorageProvider`,
-`currencyApiServiceProvider`, ...), so tests can override it with a fake.
+plain `Provider` (`groupStorageProvider`, `expenseStorageServiceProvider`,
+`repaymentStorageProvider`, `memberStorageProvider`,
+`currencyApiServiceProvider`, ...), so `main.dart` can override the four storage
+providers with Supabase adapters when configured and tests can override them
+with fakes. When Supabase Realtime emits a table change, `authProvider`
+invalidates the four domain providers so watching screens reload fresh data.
 
 ## 4. Dependencies (Uses / Used By)
 

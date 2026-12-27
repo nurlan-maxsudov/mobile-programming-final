@@ -14,6 +14,7 @@ Unit tests check calculations, parsing and storage. Widget tests exercise forms,
 | `group_test.dart` | Group lifecycle, search, JSON storage and group creation. |
 | `member_api_test.dart` | Currency parsing and conversion, retry actions, roommate search, validation and storage. |
 | `members_list_screen_test.dart` | Roommate details and the empty list state. |
+| `supabase_backend_test.dart` | Auth and session restore, ownership, invite codes, `@username` invites, duplicate username rejection, diff-based sync, append-only RLS persistence, Activity Log filters, per-user Settle Up/repayment scoping, and theme mode. |
 | `widget_test.dart` | The welcome screen title and Enter App button. |
 
 ## 3. Main logic and flow
@@ -27,7 +28,7 @@ flutter test
 flutter analyze
 ```
 
-The persistence checks start with mock preferences, save through a Riverpod container and read the values through a fresh container. The parser uses fixture data so tests require no Gemini key.
+The persistence checks start with mock preferences, save through a Riverpod container and read the values through a fresh container. The parser uses fixture data so tests require no Gemini key. Backend tests run against an in-memory `BackendClient` fake (including an RLS simulation mode), so no live Supabase project is required to run `flutter test`.
 
 ## 4. Dependencies
 

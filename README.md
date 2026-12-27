@@ -14,7 +14,8 @@
   4. **View Balances:** Inspect per-roommate net balances (+UZS to receive, -UZS owed, or settled 0 UZS).
   5. **Record Repayments ("Settle Up"):** Log cash/Click/Payme repayments between roommates and export summaries for Telegram.
 - **Additional Capabilities:**
-  - **Local Persistence:** JSON serialization persisted via `shared_preferences` so all user data survives app restarts.
+  - **Multi-User Backend (Supabase):** Email/username authentication with persistent sessions, Postgres storage with Row Level Security (RLS), owner-controlled groups, random 6-character invite codes, `@username` invites, live Realtime sync, and per-user Settle Up / Repayment scoping.
+  - **Local Persistence Fallback:** JSON serialization persisted via `shared_preferences` for offline/demo runs, unit tests, and device-local data (settings, shopping checklist, saved AI insights).
   - **REST API Integration:** Live UZS exchange rates from the Central Bank of Uzbekistan (`cbu.uz` JSON API) and cloud expense templates.
   - **Cloud AI Model:** Google Gemini Flash REST API to parse raw Telegram expense messages into structured UZS expenses and generate saving tips.
 
@@ -24,14 +25,17 @@
 
 - **SDK:** Flutter 3.x / Dart 3.x
 - **State Management:** `flutter_riverpod: ^3.0.0` (`NotifierProvider` & `AsyncNotifierProvider`)
-- **Navigation:** `go_router: ^14.0.0` (35 named routes with path/query parameters)
+- **Navigation:** `go_router: ^14.0.0` (36 named routes with path/query parameters and auth redirects)
+- **Backend & Auth:** `supabase_flutter: ^2.18.5` (Supabase Auth, Postgres, RLS, Realtime)
 - **Networking (REST & AI):** `http: ^1.2.0`
 - **Local Persistence:** `shared_preferences: ^2.3.0`
 - **Testing:** `flutter_test` (Unit & Widget tests)
 
-### Local Persistence & Demo Seeding
+### Persistence, Supabase Sync & Demo Seeding
 
-All domain models serialize to JSON via handwritten `toJson()` and `fromJson()` methods and persist across app restarts using `shared_preferences` (`splitsplit_groups_v1`, `splitsplit_group_activity_v1`, `splitsplit_expenses_v1`, `splitsplit_repayments_v1`, `splitsplit_members_v1`, and `splitsplit_settings_v1`). On first launch when storage is empty, the app seeds a demo apartment (`"Chilonzor Student Flat #42"` with 4 roommates and sample UZS expenses) and saves it immediately.
+When Supabase is configured in `lib/data/supabase/supabase_config.dart` (or via `--dart-define`), `main.dart` initializes Supabase and overrides the four storage providers (`groupStorageProvider`, `memberStorageProvider`, `expenseStorageServiceProvider`, `repaymentStorageProvider`) with diff-sync adapters backed by `supabase/schema.sql`. Settings, shopping checklists, and saved AI insights stay local on device.
+
+When Supabase is not configured (local offline runs or widget/unit tests), domain models serialize to JSON via handwritten `toJson()` and `fromJson()` methods and persist across app restarts using `shared_preferences` (`splitsplit_groups_v1`, `splitsplit_group_activity_v1`, `splitsplit_expenses_v1`, `splitsplit_repayments_v1`, `splitsplit_members_v1`, and `splitsplit_settings_v1`). On first launch when storage is empty, the app seeds a demo apartment (`"Chilonzor Student Flat #42"` with 4 roommates and sample UZS expenses) and saves it immediately.
 
 ### Directory Structure
 
@@ -39,15 +43,19 @@ All domain models serialize to JSON via handwritten `toJson()` and `fromJson()` 
 split_split/
 ├── pubspec.yaml
 ├── README.md
+├── supabase/
+│   └── schema.sql             # Postgres tables, triggers, RPCs, RLS policies & Realtime
 ├── lib/
 │   ├── README.md              # Top-level architecture & entry point overview
-│   ├── main.dart              # ProviderScope + MaterialApp.router(routerConfig: appRouter)
-│   ├── app_router.dart        # GoRouter configuration with all 35 named routes
+│   ├── main.dart              # Supabase init, ProviderScope overrides, theme & SplitSplitApp
+│   ├── app_router.dart        # GoRouter configuration with all 36 named routes & auth redirects
 │   ├── models/                # Immutable data models with toJson / fromJson
-│   ├── data/                  # SharedPreferences services & REST/AI API clients + README.md
-│   ├── state/                 # Riverpod Notifiers & AsyncNotifiers
+│   ├── data/
+│   │   ├── *_storage_service.dart  # SharedPreferences services & REST/AI API clients
+│   │   └── supabase/          # Supabase config, BackendClient & diff-sync adapters
+│   ├── state/                 # Riverpod Notifiers & AsyncNotifiers (incl. auth_provider.dart)
 │   └── ui/
-│       ├── screens/           # 35 distinct Scaffold screens + README.md
+│       ├── screens/           # 36 distinct Scaffold screens + README.md
 │       └── widgets/           # Shared reusable stateless UI components
 └── test/                      # Automated unit and widget tests
 ```
@@ -60,15 +68,23 @@ split_split/
    ```bash
    flutter pub get
    ```
-2. **Run the app on an emulator or device:**
+2. **Connect Supabase (optional — for multi-user mode):**
+   - Run `supabase/schema.sql` in your Supabase project's **SQL Editor**.
+   - Provide your project URL and publishable/anon key in `lib/data/supabase/supabase_config.dart` or pass them with `--dart-define`:
+     ```bash
+     flutter run \
+       --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+       --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_KEY
+     ```
+3. **Run the app on an emulator or device:**
    ```bash
    flutter run
    ```
-3. **Run static analysis:**
+4. **Run static analysis:**
    ```bash
    flutter analyze
    ```
-4. **Run automated tests:**
+5. **Run automated tests:**
    ```bash
    flutter test
    ```
