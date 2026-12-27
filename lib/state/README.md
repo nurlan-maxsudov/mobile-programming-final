@@ -39,7 +39,8 @@ no calculation lives in a widget.
 ## 3. Main Logic / Flow
 
 **Local data (Notifier):** `build()` returns the starting list (demo data or
-empty) and starts loading the saved JSON from a storage service. When loading
+empty) and starts loading saved data from a storage service: JSON in
+`shared_preferences`, or Supabase tables when the user is logged in. When loading
 finishes, `state` is replaced and every watching screen rebuilds. Each user
 action (add, edit, delete) sets a new immutable `state` and saves the whole
 list again, so data survives an app restart.
@@ -49,6 +50,11 @@ Riverpod wraps the result in `AsyncValue`: loading, error or data. Screens show
 these with `AsyncStateView` (REST screens) or the AI state widgets. The Retry
 button calls `ref.invalidate(...)`, which runs `build()` again; the Telegram
 parser and Budget Advisor retry by sending the same request again.
+
+**Offline safety:** if `BalanceNotifier` cannot load (for example
+no internet), it does not save over the stored repayments. Before the next
+save it loads again; only when that works is the full list saved. Damaged
+saved data (`FormatException`) is never overwritten.
 
 **Balances:** balances and debts are never stored. Screens combine
 expenses, roommates and `balanceProvider`'s repayments, then call
@@ -67,7 +73,8 @@ invalidates the four domain providers so watching screens reload fresh data.
 ## 4. Dependencies (Uses / Used By)
 
 - **Uses:** `lib/models/` (data classes), `lib/data/` (storage, REST and Gemini
-  services) and the package `flutter_riverpod`.
+  services, Supabase adapters in `lib/data/supabase/`) and the package
+  `flutter_riverpod`.
 - **Used by:** `lib/app_router.dart` and `lib/ui/screens/` (they `ref.watch`
   providers and call Notifier methods) and `test/` (unit tests of the Notifiers
   and the balance math).
