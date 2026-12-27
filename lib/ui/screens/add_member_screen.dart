@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../models/roommate.dart';
 
 /// Screen 23: Validated form for adding a new roommate to a group.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class AddMemberScreen extends StatefulWidget {
   static const String routePath = '/groups/:groupId/members/add';
 
@@ -113,7 +112,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Telegram Username (optional)',
-                    hintText: 'e.g. dilnavoz_s',
+                    hintText: 'e.g. alex_roommate',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.alternate_email),
                   ),

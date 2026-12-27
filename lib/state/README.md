@@ -17,21 +17,21 @@ no calculation lives in a widget.
   `joinGroupByCode`, and `addMemberByUsername`. `buildSupabaseOverrides()` builds
   the `ProviderScope` overrides that swap in Supabase storage adapters when
   `backendClientProvider` is set.
-- `group_provider.dart` - **provider** (Member 1). `GroupNotifier` keeps a
+- `group_provider.dart` - **provider**. `GroupNotifier` keeps a
   `GroupState` (groups, activity log, search text): create, edit, archive,
   restore, delete and search groups, saved through `GroupStorageService`.
-- `expense_provider.dart` - **provider** (Member 2). `ExpenseNotifier` adds,
+- `expense_provider.dart` - **provider**. `ExpenseNotifier` adds,
   edits and deletes expenses, filters them by group and category and sums a
   group's spending, saved through `ExpenseStorageService`.
-- `balance_provider.dart` - **provider + split math** (Member 3). Pure functions
+- `balance_provider.dart` - **provider + split math**. Pure functions
   `allocateEqualShares`, `calculateBalances`, `calculatePairwiseDebts` and
   `debtBetween`; `BalanceNotifier` holds the recorded repayments, rejects a
   repayment larger than the real debt, and saves through `RepaymentStorageService`.
-- `member_api_provider.dart` - **providers** (Member 4). `MemberNotifier` for
+- `member_api_provider.dart` - **providers**. `MemberNotifier` for
   roommate add / edit / remove (saved through `MemberStorageService`),
   `CurrencyRatesNotifier` and `ExpenseTemplatesNotifier` (AsyncNotifiers for the
   REST API), plus helpers `convertToUzs`, `convertFromUzs` and `expenseFromTemplate`.
-- `ai_settings_provider.dart` - **providers** (Member 5). `AiParserNotifier` and
+- `ai_settings_provider.dart` - **providers**. `AiParserNotifier` and
   `AiAdvisorNotifier` (Gemini calls), `AiInsightsNotifier`, `ChecklistNotifier`,
   `AppSettingsNotifier` and `SplitGuideNotifier`, all persisted through
   `AiLocalStorage` where needed.
@@ -50,7 +50,7 @@ these with `AsyncStateView` (REST screens) or the AI state widgets. The Retry
 button calls `ref.invalidate(...)`, which runs `build()` again; the Telegram
 parser and Budget Advisor retry by sending the same request again.
 
-**Balances (Member 3):** balances and debts are never stored. Screens combine
+**Balances:** balances and debts are never stored. Screens combine
 expenses, roommates and `balanceProvider`'s repayments, then call
 `calculateBalances` / `calculatePairwiseDebts`. Example: 200,000 UZS shared by
 4 roommates gives each a 50,000 UZS share, so the payer is +150,000 UZS and the

@@ -17,7 +17,6 @@ class CurrencyApiException implements Exception {
 
 /// REST API client for live UZS exchange rates (Central Bank of Uzbekistan)
 /// and cloud expense templates (JSON file hosted in our GitHub repo).
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class CurrencyApiService {
   static const String ratesUrl =
       'https://cbu.uz/uz/arkhiv-kursov-valyut/json/';

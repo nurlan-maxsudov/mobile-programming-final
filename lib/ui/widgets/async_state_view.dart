@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Reusable wrapper that renders the three network states required on
 /// every REST API / AI screen: Loading, Error (with Retry) and Empty.
 /// When data is available and not empty, [dataBuilder] draws the content.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class AsyncStateView<T> extends StatelessWidget {
   final AsyncValue<T> value;
   final Widget Function(T data) dataBuilder;

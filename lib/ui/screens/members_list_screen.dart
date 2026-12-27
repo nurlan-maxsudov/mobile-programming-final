@@ -5,7 +5,6 @@ import '../../models/roommate.dart';
 
 /// Screen 22: Displays all roommates in an apartment group,
 /// with a search box that filters by name, Telegram username or room.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class MembersListScreen extends StatefulWidget {
   static const String routePath = '/groups/:groupId/members';
 

@@ -6,7 +6,6 @@ import '../../models/roommate.dart';
 
 /// Screen 24: Contact card for one roommate, with links to their
 /// balance ledger, the edit form, and a remove action.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class MemberProfileScreen extends StatelessWidget {
   static const String routePath = '/groups/:groupId/members/:memberId';
 

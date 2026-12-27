@@ -9,21 +9,21 @@ network or storage code.
 
 ## 2. Files in this Directory
 
-- `group.dart` - **models** (Member 1). `Group` (apartment group with name, flat
+- `group.dart` - **models**. `Group` (apartment group with name, flat
   number, monthly UZS budget, archived flag, `ownerId`, and `inviteCode`),
   `ActivityLogItem` (one entry of the group's activity feed, e.g. "expense added"),
   and `generateInviteCode()` (6-character uppercase invite code helper).
-- `expense.dart` - **model** (Member 2). `Expense` (title, amount in UZS, payer,
+- `expense.dart` - **model**. `Expense` (title, amount in UZS, payer,
   roommates who share it, date) and the `ExpenseCategory` enum (groceries,
   utilities, internet, cleaning, rent).
-- `repayment.dart` - **models** (Member 3). `Repayment` (money one roommate paid
+- `repayment.dart` - **models**. `Repayment` (money one roommate paid
   back to another outside the app, with a Cash / Click / Payme note),
   `BalanceSummary` (one roommate's paid, share, sent and received totals and their
   `netBalanceUzs`) and `PairwiseDebt` ("B owes A 50,000 UZS").
-- `roommate.dart` - **models** (Member 4). `Roommate` (name, Telegram username,
+- `roommate.dart` - **models**. `Roommate` (name, Telegram username,
   room note), `CurrencyRate` (one CBU exchange rate in UZS) and `ExpenseTemplate`
   (a common household expense from the templates REST API).
-- `ai_suggestion.dart` - **models** (Member 5). `AiParsedExpense` and
+- `ai_suggestion.dart` - **models**. `AiParsedExpense` and
   `AiBudgetReport` (Gemini results), `AiInsight` (a saved AI result),
   `ChecklistItem` (shopping list row), `AppSettings` (name, theme, Gemini key),
   `AdvisorExpense` / `AdvisorInput` (what the Budget Advisor sends to Gemini) and

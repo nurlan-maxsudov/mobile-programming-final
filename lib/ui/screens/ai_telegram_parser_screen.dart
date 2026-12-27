@@ -41,7 +41,7 @@ class _AiTelegramParserScreenState extends ConsumerState<AiTelegramParserScreen>
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved to AI insights')));
   }
 
-  /// Opens Mavluda's Add Expense form with the AI values in the query string.
+  /// Opens the Add Expense form with the AI values in the query string.
   void _addAsExpense(AiParsedExpense expense) {
     context.push(Uri(
       path: '/groups/${widget.groupId}/expenses/add',

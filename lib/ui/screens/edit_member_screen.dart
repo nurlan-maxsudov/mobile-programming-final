@@ -6,7 +6,6 @@ import 'add_member_screen.dart';
 
 /// Screen 25: Validated form for updating a roommate's display name,
 /// Telegram handle, room note or phone note.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class EditMemberScreen extends StatefulWidget {
   static const String routePath = '/groups/:groupId/members/:memberId/edit';
 

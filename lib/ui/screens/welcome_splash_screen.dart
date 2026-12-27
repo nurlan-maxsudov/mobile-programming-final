@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Screen 1: Onboarding splash screen explaining SplitSplit UZS tracking.
 /// Pressing "Enter App" saves the first-launch flag in SharedPreferences.
-/// Owned by Member 1 (Komil Qodirov).
 class WelcomeSplashScreen extends StatefulWidget {
   static const String routePath = '/welcome';
   static const String launchFlagKey = 'splitsplit_launched_v1';

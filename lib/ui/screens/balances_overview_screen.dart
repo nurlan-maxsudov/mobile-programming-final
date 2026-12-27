@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/repayment.dart';
 import '../widgets/balance_badge.dart';
 
-/// Screen 15: Nurlan's initial group balance overview.
+/// Screen 15: group balance overview showing each roommate's net UZS total.
 /// The future Riverpod layer supplies summaries derived from ledger records.
 class BalancesOverviewScreen extends StatelessWidget {
   static const String routePath = '/groups/:groupId/balances';

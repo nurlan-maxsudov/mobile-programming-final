@@ -9,7 +9,6 @@ import 'currency_rates_api_screen.dart';
 
 /// Screen 27: Converts rent or bills between USD/EUR/RUB/KZT and UZS
 /// using the live CBU rates, before adding them as an expense.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class CurrencyConverterScreen extends StatefulWidget {
   static const String routePath = '/currency-converter';
 

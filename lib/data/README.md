@@ -10,21 +10,21 @@ Riverpod state.
 
 ## 2. Files in this Directory
 
-- `group_storage_service.dart` - **storage service** (Member 1). `GroupStorageService`
+- `group_storage_service.dart` - **storage service**. `GroupStorageService`
   saves and loads apartment groups and activity logs under
   `splitsplit_groups_v1` and `splitsplit_group_activity_v1`, with a
   `seedDemoOnStartup` flag overridden by the Supabase adapter.
-- `expense_storage_service.dart` - **storage service** (Member 2). `ExpenseStorageService`
+- `expense_storage_service.dart` - **storage service**. `ExpenseStorageService`
   saves and loads expenses as one JSON list under the key `splitsplit_expenses_v1`.
-- `currency_api_service.dart` - **REST API service** (Member 4). `CurrencyApiService`
+- `currency_api_service.dart` - **REST API service**. `CurrencyApiService`
   fetches live UZS rates with `http.get` from `https://cbu.uz/uz/arkhiv-kursov-valyut/json/`
   (keeps USD, EUR, RUB, KZT) and expense templates from `api/templates.json` in our
   GitHub repo. Turns network problems into a readable `CurrencyApiException`.
-- `member_storage_service.dart` - **storage service** (Member 4). `MemberStorageService`
+- `member_storage_service.dart` - **storage service**. `MemberStorageService`
   saves and loads all roommates as one JSON list under the key `splitsplit_members_v1`.
-- `repayment_storage_service.dart` - **storage service** (Member 3). `RepaymentStorageService`
+- `repayment_storage_service.dart` - **storage service**. `RepaymentStorageService`
   saves and loads recorded repayments under the key `splitsplit_repayments_v1`.
-- `gemini_ai_service.dart` - **Cloud AI service + storage** (Member 5). `GeminiAiService`
+- `gemini_ai_service.dart` - **Cloud AI service + storage**. `GeminiAiService`
   sends prompts to Gemini's `generateContent` endpoint with `http.post`
   (Telegram message parser and budget advisor). `AiLocalStorage` saves settings,
   the shopping checklist and AI insights, and `clearDemoData()` powers "Reset Demo Data".
@@ -39,7 +39,7 @@ Riverpod state.
   - `supabase_storage_adapters.dart` - `SupabaseGroupStorage`,
     `SupabaseMemberStorage`, `SupabaseExpenseStorage`, and
     `SupabaseRepaymentStorage`, which subclass the local storage services and
-    track known IDs for diff-based sync without touching teammates' services.
+    track known IDs for diff-based sync without modifying the local storage services.
 
 ## 3. Main Logic / Flow
 

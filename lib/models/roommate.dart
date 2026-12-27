@@ -1,6 +1,5 @@
 
 /// Represents a roommate living in a shared apartment group.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class Roommate {
   final String id;
   final String groupId;

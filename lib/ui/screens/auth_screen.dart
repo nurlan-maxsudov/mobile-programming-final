@@ -196,7 +196,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             autocorrect: false,
                             decoration: const InputDecoration(
                               labelText: 'Username',
-                              hintText: 'e.g. komil_q',
+                              hintText: 'e.g. alex_12',
                               prefixIcon: Icon(Icons.alternate_email),
                               border: OutlineInputBorder(),
                             ),

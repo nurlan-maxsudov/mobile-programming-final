@@ -14,9 +14,8 @@ import 'package:split_split/ui/screens/member_profile_screen.dart';
 import 'package:split_split/ui/screens/members_list_screen.dart';
 import 'package:split_split/ui/widgets/async_state_view.dart';
 
-/// Member 4 (Dilnavoz Sultonova): 2 unit tests + 1 widget test.
 void main() {
-  group('Member 4 - REST API and roommates', () {
+  group('REST API and roommates', () {
     // Test 10 (unit): CBU JSON -> CurrencyRate list.
     test('parses CBU currency JSON into CurrencyRate list', () {
       // Same shape as https://cbu.uz/uz/arkhiv-kursov-valyut/json/
@@ -107,7 +106,7 @@ void main() {
     });
   });
 
-  group('Member 4 - roommate management extras', () {
+  group('roommate management extras', () {
     test('search filters roommates by name, @username or room', () {
       const roommates = [
         Roommate(id: '1', groupId: 'g', name: 'Komil', telegramUsername: 'komil_q', roomNote: 'Room A'),
@@ -166,7 +165,7 @@ void main() {
     });
   });
 
-  group('Member 4 - safe saving and removing', () {
+  group('safe saving and removing', () {
     test('a change made while roommates load keeps the loaded roommates',
         () async {
       final storage = _SlowStorage();

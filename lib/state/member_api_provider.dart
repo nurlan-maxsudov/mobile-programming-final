@@ -51,7 +51,6 @@ final memberStorageProvider = Provider<MemberStorageService>(
 /// A change made while the list is still loading waits for the load and is
 /// then applied to the loaded list, so saving can never replace roommates
 /// that were not loaded yet. When loading fails, nothing is saved.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class MemberNotifier extends Notifier<List<Roommate>> {
   bool _loading = true;
   bool _loadFailed = false;
@@ -159,7 +158,6 @@ final currencyApiServiceProvider = Provider<CurrencyApiService>(
 
 /// Loads live UZS exchange rates. The UI reads it as AsyncValue:
 /// loading -> spinner, error -> Error card + Retry, data -> rate list.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class CurrencyRatesNotifier extends AsyncNotifier<List<CurrencyRate>> {
   @override
   Future<List<CurrencyRate>> build() {

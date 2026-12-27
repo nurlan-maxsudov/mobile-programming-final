@@ -8,7 +8,6 @@ import '../widgets/uzs_format.dart';
 
 /// Screen 28: Loads common student household expenses from the cloud
 /// templates REST endpoint (Loading, Error + Retry, Empty) to quick-add.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class ExpenseTemplatesApiScreen extends StatelessWidget {
   static const String routePath = '/groups/:groupId/templates';
 

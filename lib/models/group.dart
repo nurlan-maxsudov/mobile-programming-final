@@ -12,7 +12,6 @@ String generateInviteCode() {
 }
 
 /// Data models for Apartment Groups and Group Activity Logs.
-/// Owned by Member 1 (Komil Qodirov).
 class Group {
   final String id;
   final String name;

@@ -6,7 +6,6 @@ import '../widgets/async_state_view.dart';
 
 /// Screen 26: Live UZS exchange rates from the Central Bank of Uzbekistan
 /// REST API, with Loading, Error + Retry and Empty states.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class CurrencyRatesApiScreen extends StatelessWidget {
   static const String routePath = '/currency-rates';
 

@@ -54,7 +54,7 @@ class _AboutAndGuideScreenState extends State<AboutAndGuideScreen> {
       ])),
       Card(child: Padding(padding: const EdgeInsets.all(20), child: Text(_result, style: Theme.of(context).textTheme.titleLarge))),
       const SizedBox(height: 16),
-      const Text('Team Winx • Mobile Programming\nKomil Q., Mavluda S., Nurlan M., Dilnavoz S. and Member 5.'),
+      const Text('SplitSplit • Shared Apartment Expense Tracker'),
     ])),
   );
 }

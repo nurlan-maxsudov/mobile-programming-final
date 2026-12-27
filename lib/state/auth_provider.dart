@@ -16,7 +16,7 @@ import 'member_api_provider.dart';
 final backendClientProvider = Provider<BackendClient?>((ref) => null);
 
 /// Builds the [ProviderScope] overrides that swap all local storage services
-/// for Supabase-backed adapters without modifying teammates' storage files.
+/// for Supabase-backed adapters without modifying the local storage files.
 List<Override> buildSupabaseOverrides(BackendClient backend) {
   final groupStorage = SupabaseGroupStorage(backend);
   final memberStorage = SupabaseMemberStorage(

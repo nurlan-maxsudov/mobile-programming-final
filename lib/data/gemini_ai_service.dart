@@ -157,7 +157,7 @@ Return ONLY a JSON object with keys:
   }
 }
 
-/// Member 5 persistence: JSON strings in SharedPreferences (survive an app restart).
+/// Local persistence: JSON strings in SharedPreferences (survive an app restart).
 class AiLocalStorage {
   static const String settingsKey = 'splitsplit_settings_v1';
   static const String _checklistPrefix = 'splitsplit_checklist_v1_';

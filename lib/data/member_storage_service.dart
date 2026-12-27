@@ -6,7 +6,6 @@ import '../models/roommate.dart';
 
 /// Saves the roommates of every apartment group on the phone as one JSON
 /// list in shared_preferences, so they survive an app restart.
-/// Owned by Member 4 (Dilnavoz Sultonova).
 class MemberStorageService {
   static const String storageKey = 'splitsplit_members_v1';
 

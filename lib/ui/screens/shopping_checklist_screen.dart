@@ -34,7 +34,7 @@ class _ShoppingChecklistScreenState extends ConsumerState<ShoppingChecklistScree
     _itemController.clear();
   }
 
-  /// Opens Mavluda's Add Expense form with the item name filled in.
+  /// Opens the Add Expense form with the item name filled in.
   void _toExpense(ChecklistItem item) {
     context.push(Uri(
       path: '/groups/${widget.groupId}/expenses/add',
