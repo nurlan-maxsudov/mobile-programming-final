@@ -37,6 +37,7 @@ class _InMemoryBackendClient implements BackendClient {
   AppUser? _currentUser;
   int _nextUserNum = 0;
   final List<void Function()> _listeners = [];
+  bool enforceRls = false;
 
   @override
   AppUser? get currentUser => _currentUser;
@@ -266,6 +267,14 @@ class _InMemoryBackendClient implements BackendClient {
     List<ActivityLogItem> logs,
     Set<String> knownIds,
   ) async {
+    if (enforceRls) {
+      for (final l in logs) {
+        if (!knownIds.contains(l.id)) {
+          _logs.putIfAbsent(l.id, () => l);
+        }
+      }
+      return;
+    }
     final currentIds = {for (final l in logs) l.id};
     for (final id in knownIds.difference(currentIds)) {
       _logs.remove(id);
@@ -338,9 +347,27 @@ class _InMemoryBackendClient implements BackendClient {
   ) async {
     final currentIds = {for (final r in repayments) r.id};
     for (final id in knownIds.difference(currentIds)) {
+      if (enforceRls) {
+        final existing = _repayments[id];
+        final uid = _currentUser?.id;
+        if (existing != null &&
+            (uid == null ||
+                existing.fromMemberId !=
+                    memberIdForUser(existing.groupId, uid))) {
+          throw Exception('RLS: cannot delete another user\'s repayment');
+        }
+      }
       _repayments.remove(id);
     }
     for (final r in repayments) {
+      if (enforceRls) {
+        if (knownIds.contains(r.id)) continue;
+        final uid = _currentUser?.id;
+        if (uid == null ||
+            r.fromMemberId != memberIdForUser(r.groupId, uid)) {
+          throw Exception('RLS: cannot insert another user\'s repayment');
+        }
+      }
       _repayments[r.id] = r;
     }
   }
@@ -885,6 +912,205 @@ void main() {
       final materialApp =
           tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(materialApp.themeMode, ThemeMode.dark);
+    });
+
+    testWidgets(
+        'activity logs and repayments persist under append-only RLS across backend reload',
+        (tester) async {
+      final u1 = (await backend.signUp(
+        email: 'rls1@test.uz',
+        password: 'password',
+        username: 'rls_one',
+        displayName: 'RLS One',
+      ))
+          .user!;
+      final u2 = (await backend.signUp(
+        email: 'rls2@test.uz',
+        password: 'password',
+        username: 'rls_two',
+        displayName: 'RLS Two',
+      ))
+          .user!;
+
+      await backend.signIn(email: 'rls1@test.uz', password: 'password');
+      final group = await backend.createGroupWithOwner(
+        Group(
+          id: 'rls-flat',
+          name: 'RLS Flat',
+          flatNumber: '7',
+          monthlyBudgetUzs: 3000000,
+          createdAt: DateTime(2026, 12, 1),
+        ),
+      );
+      await backend.addMemberByUsername(groupId: group.id, username: 'rls_two');
+
+      final m1 = memberIdForUser(group.id, u1.id);
+      final m2 = memberIdForUser(group.id, u2.id);
+
+      // Seed an existing expense paid by u2 so u1 owes u2 50,000 UZS,
+      // and an existing repayment by u2 so the repayments table is non-empty.
+      await backend.syncExpenses([
+        Expense(
+          id: 'rls-exp-0',
+          groupId: group.id,
+          title: 'Initial Rent',
+          amountUzs: 100000,
+          category: ExpenseCategory.rent,
+          paidBy: m2,
+          sharedWith: [m1, m2],
+          createdAt: DateTime(2026, 12, 2),
+        ),
+      ], {});
+      await backend.syncRepayments([
+        Repayment(
+          id: 'rls-rep-other',
+          groupId: group.id,
+          fromMemberId: m2,
+          toMemberId: m1,
+          amountUzs: 10000,
+          methodNote: 'Cash',
+          createdAt: DateTime(2026, 12, 2),
+        ),
+      ], {});
+
+      // Enable strict RLS simulation for u1's session.
+      backend.enforceRls = true;
+
+      final container = ProviderContainer(
+        overrides: buildSupabaseOverrides(backend),
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const SplitSplitApp(),
+        ),
+      );
+      await _settle(tester);
+
+      // Open group dashboard.
+      await tester.tap(find.text('RLS Flat'));
+      await _settle(tester);
+
+      // Add an expense (group already has an activity log row).
+      await tester.tap(find.text('Add Expense'));
+      await _settle(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Expense Title'),
+        'Tea Box',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Amount (UZS)'),
+        '20000',
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+      await _settle(tester);
+      await tester.tap(find.text('Save Expense'));
+      await _settle(tester);
+
+      // Edit that expense.
+      await tester.tap(find.text('Tea Box'));
+      await _settle(tester);
+      await tester.tap(find.byIcon(Icons.edit));
+      await _settle(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Expense Title'),
+        'Green Tea Box',
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+      await _settle(tester);
+      await tester.tap(find.text('Update Expense'));
+      await _settle(tester);
+      await tester.pageBack();
+      await _settle(tester);
+      await tester.pageBack();
+      await _settle(tester);
+
+      // Record a repayment by u1 -> u2 (while u2's repayment already exists).
+      await tester.tap(find.text('Settle Up').first);
+      await _settle(tester);
+      await tester.tap(find.text('RLS One owes RLS Two'));
+      await _settle(tester);
+      await tester.tap(find.text('Save Repayment'));
+      await _settle(tester);
+
+      // Revert that repayment.
+      await tester.tap(find.byTooltip('Repayment history'));
+      await _settle(tester);
+      await tester.tap(find.text('RLS One paid RLS Two'));
+      await _settle(tester);
+      await tester.tap(find.text('Delete and revert'));
+      await _settle(tester);
+      await tester.tap(find.text('Delete'));
+      await _settle(tester);
+      await tester.pageBack();
+      await _settle(tester);
+      await tester.pageBack();
+      await _settle(tester);
+
+      // Edit a member name.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+      await _settle(tester);
+      await tester.tap(find.text('Roommates'));
+      await _settle(tester);
+      await tester.tap(find.text('RLS Two'));
+      await _settle(tester);
+      await tester.tap(find.text('Edit Roommate'));
+      await _settle(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Display Name'),
+        'RLS Two Updated',
+      );
+      await tester.ensureVisible(find.text('Save Changes'));
+      await _settle(tester);
+      await tester.tap(find.text('Save Changes'));
+      await _settle(tester);
+      await tester.pageBack();
+      await _settle(tester);
+      await tester.pageBack();
+      await _settle(tester);
+
+      // Force a full reload from the backend (simulates Realtime refresh).
+      container.read(authProvider.notifier).refreshData();
+      await _settle(tester);
+
+      // Open Activity Log and confirm every category persisted!
+      await tester.tap(find.byTooltip('Activity Log'));
+      await _settle(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Group'));
+      await _settle(tester);
+      expect(find.textContaining('Created apartment group'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Expenses'));
+      await _settle(tester);
+      expect(
+        find.text('Expense added: Tea Box (20,000 UZS)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Expense updated: Green Tea Box (20,000 UZS)'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Members'));
+      await _settle(tester);
+      expect(
+        find.text('Member updated: RLS Two Updated'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Repayments'));
+      await _settle(tester);
+      expect(
+        find.textContaining('Repayment recorded: RLS One paid RLS Two'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Repayment reverted: RLS One to RLS Two'),
+        findsOneWidget,
+      );
     });
   });
 }

@@ -863,6 +863,11 @@ GoRouter createAppRouter({
                                 .read(memberProvider.notifier)
                                 .addMember(newRoommate);
                             _syncMemberCount(ref, groupId);
+                            ref.read(groupProvider.notifier).logActivity(
+                                  groupId: groupId,
+                                  type: 'member',
+                                  message: 'Member added: ${newRoommate.name}',
+                                );
                           },
                         ),
                       );
@@ -903,10 +908,23 @@ GoRouter createAppRouter({
                             onRemoveMember: !canRemove
                                 ? null
                                 : (id) {
+                                    final removedName = _memberNameById(
+                                      ref,
+                                      groupId,
+                                      id,
+                                    );
                                     ref
                                         .read(memberProvider.notifier)
                                         .removeMember(id);
                                     _syncMemberCount(ref, groupId);
+                                    ref
+                                        .read(groupProvider.notifier)
+                                        .logActivity(
+                                          groupId: groupId,
+                                          type: 'member',
+                                          message:
+                                              'Member removed: $removedName',
+                                        );
                                   },
                           );
                         },
@@ -931,9 +949,17 @@ GoRouter createAppRouter({
                                 ref.watch(memberProvider),
                                 memberId,
                               ),
-                              onMemberUpdated: (updated) => ref
-                                  .read(memberProvider.notifier)
-                                  .updateMember(updated),
+                              onMemberUpdated: (updated) {
+                                ref
+                                    .read(memberProvider.notifier)
+                                    .updateMember(updated);
+                                ref.read(groupProvider.notifier).logActivity(
+                                      groupId: groupId,
+                                      type: 'member',
+                                      message:
+                                          'Member updated: ${updated.name}',
+                                    );
+                              },
                             ),
                           );
                         },

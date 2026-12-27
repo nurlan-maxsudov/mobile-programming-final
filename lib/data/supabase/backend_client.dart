@@ -389,10 +389,17 @@ class SupabaseBackendClient implements BackendClient {
     if (toDelete.isNotEmpty) {
       await _client.from('groups').delete().inFilter('id', toDelete);
     }
-    if (groups.isNotEmpty) {
-      await _client.from('groups').upsert([
-        for (final g in groups) _groupToRow(g),
-      ]);
+    final toInsert = [
+      for (final g in groups)
+        if (!knownIds.contains(g.id)) _groupToRow(g),
+    ];
+    if (toInsert.isNotEmpty) {
+      await _client.from('groups').insert(toInsert);
+    }
+    for (final g in groups) {
+      if (knownIds.contains(g.id)) {
+        await _client.from('groups').update(_groupToRow(g)).eq('id', g.id);
+      }
     }
   }
 
@@ -415,18 +422,14 @@ class SupabaseBackendClient implements BackendClient {
     Set<String> knownIds,
   ) async {
     if (_client.auth.currentSession == null) return;
-    final currentIds = {for (final l in logs) l.id};
-    final toDelete = knownIds.difference(currentIds).toList();
-    if (toDelete.isNotEmpty) {
+    final toInsert = [
+      for (final l in logs)
+        if (!knownIds.contains(l.id)) _logToRow(l),
+    ];
+    if (toInsert.isNotEmpty) {
       await _client
           .from('group_activity_logs')
-          .delete()
-          .inFilter('id', toDelete);
-    }
-    if (logs.isNotEmpty) {
-      await _client.from('group_activity_logs').upsert([
-        for (final l in logs) _logToRow(l),
-      ]);
+          .upsert(toInsert, ignoreDuplicates: true);
     }
   }
 
@@ -519,10 +522,14 @@ class SupabaseBackendClient implements BackendClient {
     if (toDelete.isNotEmpty) {
       await _client.from('repayments').delete().inFilter('id', toDelete);
     }
-    if (repayments.isNotEmpty) {
-      await _client.from('repayments').upsert([
-        for (final r in repayments) _repaymentToRow(r),
-      ]);
+    final toInsert = [
+      for (final r in repayments)
+        if (!knownIds.contains(r.id)) _repaymentToRow(r),
+    ];
+    if (toInsert.isNotEmpty) {
+      await _client
+          .from('repayments')
+          .upsert(toInsert, ignoreDuplicates: true);
     }
   }
 
