@@ -58,7 +58,7 @@ class SettleUpListScreen extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'Everyone is settled up.\nNo roommate owes anyone money.',
+                    'You are settled up.\nYou don`t owe anyone money.',
                     textAlign: TextAlign.center,
                   ),
                 ),
