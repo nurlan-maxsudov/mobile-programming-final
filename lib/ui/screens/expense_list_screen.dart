@@ -8,6 +8,7 @@ class ExpenseListScreen extends StatefulWidget {
   final String groupId;
   final List<Expense> expenses;
   final VoidCallback? onAddExpense;
+  final VoidCallback? onSearchTap;
   final ValueChanged<Expense>? onExpenseTap;
 
   const ExpenseListScreen({
@@ -15,6 +16,7 @@ class ExpenseListScreen extends StatefulWidget {
     required this.groupId,
     this.expenses = const [],
     this.onAddExpense,
+    this.onSearchTap,
     this.onExpenseTap,
   });
 
@@ -64,7 +66,18 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Expenses'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('Expenses'),
+        centerTitle: true,
+        actions: [
+          if (widget.onSearchTap != null)
+            IconButton(
+              icon: const Icon(Icons.search),
+              tooltip: 'Search expenses',
+              onPressed: widget.onSearchTap,
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),

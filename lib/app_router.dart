@@ -391,6 +391,8 @@ GoRouter createAppRouter({
                         expenses: groupExpenses,
                         onAddExpense: () =>
                             context.go('/groups/$groupId/expenses/add'),
+                        onSearchTap: () =>
+                            context.push('/groups/$groupId/expenses/search'),
                         onExpenseTap: (expense) => context.go(
                           '/groups/$groupId/expenses/${expense.id}',
                         ),
