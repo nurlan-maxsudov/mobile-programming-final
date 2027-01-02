@@ -357,7 +357,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: SettleUpListScreen(groupId: 'flat-1')),
     );
-    expect(find.textContaining('Everyone is settled up.'), findsOneWidget);
+    expect(find.textContaining('You are settled up.'), findsOneWidget);
   });
 
   testWidgets('record repayment form rejects invalid input and saves', (
